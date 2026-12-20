@@ -1,41 +1,99 @@
-vim.opt.nu = true
-vim.opt.relativenumber = true
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+vim.g.have_nerd_font = true
 
-vim.opt.tabstop = 4
-vim.opt.softtabstop = 4
-vim.opt.shiftwidth = 4
-vim.opt.expandtab = true
+local opt = vim.opt
 
-vim.opt.smartindent = true
-vim.opt.autoindent = true
+opt.nu = true
+opt.relativenumber = true
 
-vim.opt.swapfile = false
-vim.opt.backup = false
-vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
-vim.opt.undofile = true
+opt.tabstop = 4
+opt.softtabstop = 4
+opt.shiftwidth = 4
+opt.expandtab = true
 
-vim.opt.hlsearch = true
-vim.opt.incsearch = true
+opt.smartindent = true
+opt.autoindent = true
 
-vim.opt.termguicolors = true
-vim.opt.conceallevel = 2
-vim.opt.concealcursor = "nc"
+opt.swapfile = false
+opt.backup = false
+opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
+opt.undofile = true
 
-vim.opt.scrolloff = 8
-vim.opt.signcolumn = "yes"
-vim.opt.statuscolumn = "%l %=%r│%s"
+opt.hlsearch = true
+opt.incsearch = true
+opt.ignorecase = true
+opt.smartcase = true
+opt.inccommand = "split" -- live preview of :s substitutions
 
-vim.opt.mousemodel = "popup_setpos"
+opt.termguicolors = true
+opt.conceallevel = 2
+opt.concealcursor = "nc"
 
-vim.opt.updatetime = 50
+opt.scrolloff = 8
+opt.signcolumn = "yes"
+opt.statuscolumn = "%l %=%r│%s"
+opt.cursorline = true
+opt.splitright = true
+opt.splitbelow = true
+opt.showmode = false -- lualine shows the mode
+opt.winborder = "rounded" -- borders on all floating windows (hover, signature, etc.)
 
-vim.opt.clipboard = "unnamedplus"
+opt.mousemodel = "popup_setpos"
 
-vim.opt.colorcolumn = "80"
+opt.updatetime = 250
+opt.timeoutlen = 400
 
-vim.g.netrw_sort_sequence = "[/]$,<core%(.d+)=,.[a-np-z]$,.h$,.c$,.cpp$,*,_templ.go$,.o$,.obj$,.info$,.swp$,.bak$,~$"
+-- schedule so a slow clipboard provider doesn't delay startup
+vim.schedule(function()
+	opt.clipboard = "unnamedplus"
+end)
 
-vim.lsp.inlay_hint = true
+opt.colorcolumn = "80"
 
-vim.opt.spell = true
-vim.opt.spelllang = 'en_us'
+opt.spell = true
+opt.spelllang = "en_us"
+opt.spelloptions = "camel" -- don't flag camelCase identifiers
+
+vim.diagnostic.config({
+	severity_sort = true,
+	underline = true,
+	update_in_insert = false,
+	virtual_text = { spacing = 2, source = "if_many" },
+	float = { source = true },
+	signs = {
+		text = {
+			[vim.diagnostic.severity.ERROR] = " ",
+			[vim.diagnostic.severity.WARN] = " ",
+			[vim.diagnostic.severity.INFO] = " ",
+			[vim.diagnostic.severity.HINT] = "󰌵 ",
+		},
+	},
+})
+
+-- Filetypes that Neovim doesn't detect the way the language servers expect
+vim.filetype.add({
+	extension = {
+		templ = "templ",
+		http = "http",
+	},
+	filename = {
+		["Containerfile"] = "dockerfile",
+		["compose.yaml"] = "yaml.docker-compose",
+		["compose.yml"] = "yaml.docker-compose",
+		["docker-compose.yaml"] = "yaml.docker-compose",
+		["docker-compose.yml"] = "yaml.docker-compose",
+		["podman-compose.yaml"] = "yaml.docker-compose",
+		["podman-compose.yml"] = "yaml.docker-compose",
+		["docker-bake.hcl"] = "hcl.docker-bake",
+		["docker-bake.override.hcl"] = "hcl.docker-bake",
+	},
+	pattern = {
+		[".*%.blade%.php"] = "blade",
+		["compose%..*%.ya?ml"] = "yaml.docker-compose",
+		["docker%-compose%..*%.ya?ml"] = "yaml.docker-compose",
+		["Containerfile%..*"] = "dockerfile",
+		["Dockerfile%..*"] = "dockerfile",
+		["%.env%..*"] = "sh",
+	},
+})
